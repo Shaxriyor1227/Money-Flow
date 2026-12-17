@@ -1,0 +1,6 @@
+{
+  "name": "MoneyFlow",
+  "description": "MoneyFlow — Your money, in balance. A calm, editorial personal finance application for tracking income, expenses, budgets, savings jars, and subscriptions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

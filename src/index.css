@@ -1,0 +1,94 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --mf-bg: #F6F7F4;
+    --mf-card: #FFFFFF;
+    --mf-secondary: #EFF2EC;
+    --mf-sage: #718A75;
+    --mf-sage-deep: #5D765F;
+    --mf-sage-soft: #E8EEE6;
+    --mf-text: #29322C;
+    --mf-muted: #747E75;
+    --mf-muted-soft: #929A91;
+    --mf-border: #E7EBE4;
+    --mf-income: #6D967B;
+    --mf-expense: #C98275;
+    --mf-savings: #789D91;
+    --mf-warning: #BEA16D;
+  }
+
+  .dark {
+    --mf-bg: #171B18;
+    --mf-card: #202722;
+    --mf-secondary: #272F29;
+    --mf-sage: #91AA91;
+    --mf-sage-deep: #A9C2A9;
+    --mf-sage-soft: #273329;
+    --mf-text: #EFF2ED;
+    --mf-muted: #ABB4AA;
+    --mf-muted-soft: #8A948A;
+    --mf-border: #343D35;
+    --mf-income: #86B194;
+    --mf-expense: #D69689;
+    --mf-savings: #93B6A8;
+    --mf-warning: #D0B37C;
+  }
+
+  html {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--mf-bg);
+    color: var(--mf-text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--mf-bg);
+    color: var(--mf-text);
+    overflow-x: hidden;
+  }
+}
+
+.font-serif-display {
+  font-family: 'Cormorant Garamond', 'DM Serif Display', Georgia, serif;
+}
+
+.font-mono-num {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.bg-dotted-editorial {
+  background-image: radial-gradient(rgba(113, 138, 117, 0.12) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.dark .bg-dotted-editorial {
+  background-image: radial-gradient(rgba(145, 170, 145, 0.1) 1px, transparent 1px);
+}
+
+.mf-card {
+  background-color: var(--mf-card);
+  border: 1px solid var(--mf-border);
+  border-radius: 20px;
+  box-shadow: 0 1px 4px rgba(41, 50, 44, 0.03), 0 4px 14px rgba(41, 50, 44, 0.02);
+}
+
+.dark .mf-card {
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.16);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
