@@ -1,5 +1,5 @@
 import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowLeftRight, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { ArrowLeftRight, FileSpreadsheet, FileText, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import {
   useFinanceActions,
   useFinanceData,
@@ -8,6 +8,7 @@ import {
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { CustomDatePicker, CustomSelect } from '../components/FormControls';
+import { exportTransactionsToExcel, exportTransactionsToPdf } from '../utils/exportReports';
 import { EmptyStateCard } from '../components/EmptyStateCard';
 import { ConfirmDialog } from '../components/Modals';
 import {
@@ -411,14 +412,41 @@ export const TransactionsPage: React.FC<TransactionsPageProps> = ({
             {t(lang, 'transactionsSubtitle')}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => onAddTransaction('expense')}
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#718A75] dark:bg-[#91AA91] hover:bg-[#5D765F] text-xs font-semibold text-white dark:text-[#171B18] transition-colors whitespace-nowrap"
-        >
-          <Plus className="w-4 h-4" />
-          <span>{t(lang, 'addTransaction')}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              exportTransactionsToExcel(filtered, state.categories, state.wallets);
+            }}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-[#E7EBE4] dark:border-[#343D35] bg-[#FFFFFF] dark:bg-[#202722] hover:bg-[#EFF2EC] dark:hover:bg-[#272F29] text-xs font-semibold whitespace-nowrap transition-colors"
+          >
+            <FileSpreadsheet className="w-4 h-4 text-[#6D967B] dark:text-[#86B194]" />
+            <span>Excel</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              exportTransactionsToPdf({
+                transactions: filtered,
+                categories: state.categories,
+                wallets: state.wallets,
+                currency,
+              });
+            }}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-[#E7EBE4] dark:border-[#343D35] bg-[#FFFFFF] dark:bg-[#202722] hover:bg-[#EFF2EC] dark:hover:bg-[#272F29] text-xs font-semibold whitespace-nowrap transition-colors"
+          >
+            <FileText className="w-4 h-4 text-[#C98275] dark:text-[#D69689]" />
+            <span>PDF</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onAddTransaction('expense')}
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#718A75] dark:bg-[#91AA91] hover:bg-[#5D765F] text-xs font-semibold text-white dark:text-[#171B18] transition-colors whitespace-nowrap"
+          >
+            <Plus className="w-4 h-4" />
+            <span>{t(lang, 'addTransaction')}</span>
+          </button>
+        </div>
       </div>
 
       {/* Top Summary */}

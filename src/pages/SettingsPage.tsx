@@ -1,13 +1,20 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Download, LogIn, LogOut, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { Download, FileSpreadsheet, FileText, LogIn, LogOut, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { useFinanceActions, useFinanceData } from '../context/FinanceContext';
 import { ConfirmDialog } from '../components/Modals';
 import { CustomDatePicker, CustomSelect, FormattedNumberInput } from '../components/FormControls';
 import {
+  calculateCashFlowSummary,
   formatDateDisplay,
   generateTransactionsCsv,
   getLocalDateString,
 } from '../utils/finance';
+import {
+  exportAnalyticsToExcel,
+  exportAnalyticsToPdf,
+  exportTransactionsToExcel,
+  exportTransactionsToPdf,
+} from '../utils/exportReports';
 import { t } from '../utils/i18n';
 import type {
   CurrencyCode,
@@ -164,6 +171,61 @@ export const SettingsPage: React.FC = () => {
     a.click();
     URL.revokeObjectURL(url);
     pushToast(t(lang, 'toastExportedAnalytics'));
+  };
+
+  const handleExportTransactionsExcel = () => {
+    exportTransactionsToExcel(state.transactions, state.categories, state.wallets);
+    pushToast('Exported transactions to Excel (.xlsx)');
+  };
+
+  const handleExportTransactionsPdf = () => {
+    exportTransactionsToPdf({
+      transactions: state.transactions,
+      categories: state.categories,
+      wallets: state.wallets,
+      currency: state.profile.currency,
+    });
+    pushToast('Exported transactions to PDF');
+  };
+
+  const handleExportAnalyticsExcel = () => {
+    const cf = calculateCashFlowSummary(
+      state.transactions,
+      state.profile.currency,
+      state.exchangeRates,
+    );
+    exportAnalyticsToExcel({
+      transactions: state.transactions,
+      categories: state.categories,
+      wallets: state.wallets,
+      currency: state.profile.currency,
+      summary: {
+        totalIncome: cf.totalIncome,
+        totalExpense: cf.totalExpenses,
+        netCashFlow: cf.netSavings,
+      },
+    });
+    pushToast('Exported analytics to Excel (.xlsx)');
+  };
+
+  const handleExportAnalyticsPdf = () => {
+    const cf = calculateCashFlowSummary(
+      state.transactions,
+      state.profile.currency,
+      state.exchangeRates,
+    );
+    exportAnalyticsToPdf({
+      transactions: state.transactions,
+      categories: state.categories,
+      wallets: state.wallets,
+      currency: state.profile.currency,
+      summary: {
+        totalIncome: cf.totalIncome,
+        totalExpense: cf.totalExpenses,
+        netCashFlow: cf.netSavings,
+      },
+    });
+    pushToast('Exported analytics to PDF');
   };
 
   const themeLabels: Record<ThemePreference, string> = {
@@ -497,7 +559,39 @@ export const SettingsPage: React.FC = () => {
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#E7EBE4] dark:border-[#343D35] text-xs font-medium hover:bg-[#EFF2EC] dark:hover:bg-[#272F29] transition-colors"
           >
             <Download className="w-3.5 h-3.5" />
-            <span>{t(lang, 'exportTransactions')}</span>
+            <span>{t(lang, 'exportTransactions')} (CSV)</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleExportTransactionsExcel}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#E7EBE4] dark:border-[#343D35] text-xs font-medium hover:bg-[#EFF2EC] dark:hover:bg-[#272F29] transition-colors"
+          >
+            <FileSpreadsheet className="w-3.5 h-3.5 text-[#6D967B] dark:text-[#86B194]" />
+            <span>Transactions (Excel)</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleExportTransactionsPdf}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#E7EBE4] dark:border-[#343D35] text-xs font-medium hover:bg-[#EFF2EC] dark:hover:bg-[#272F29] transition-colors"
+          >
+            <FileText className="w-3.5 h-3.5 text-[#C98275] dark:text-[#D69689]" />
+            <span>Transactions (PDF)</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleExportAnalyticsExcel}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#E7EBE4] dark:border-[#343D35] text-xs font-medium hover:bg-[#EFF2EC] dark:hover:bg-[#272F29] transition-colors"
+          >
+            <FileSpreadsheet className="w-3.5 h-3.5 text-[#6D967B] dark:text-[#86B194]" />
+            <span>Analytics (Excel)</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleExportAnalyticsPdf}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#E7EBE4] dark:border-[#343D35] text-xs font-medium hover:bg-[#EFF2EC] dark:hover:bg-[#272F29] transition-colors"
+          >
+            <FileText className="w-3.5 h-3.5 text-[#C98275] dark:text-[#D69689]" />
+            <span>Analytics (PDF)</span>
           </button>
           <button
             type="button"
@@ -505,7 +599,7 @@ export const SettingsPage: React.FC = () => {
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#E7EBE4] dark:border-[#343D35] text-xs font-medium hover:bg-[#EFF2EC] dark:hover:bg-[#272F29] transition-colors"
           >
             <Download className="w-3.5 h-3.5" />
-            <span>{t(lang, 'exportAnalytics')}</span>
+            <span>{t(lang, 'exportAnalytics')} (JSON)</span>
           </button>
           {isDemoFeatureEnabled && (
             <button

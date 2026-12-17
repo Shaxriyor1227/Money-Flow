@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Download } from 'lucide-react';
+import { Download, FileSpreadsheet, FileText } from 'lucide-react';
 import {
   Area,
   AreaChart,
@@ -18,6 +18,7 @@ import {
 } from 'recharts';
 import { useFinanceActions, useFinanceData } from '../context/FinanceContext';
 import { CustomDatePicker } from '../components/FormControls';
+import { exportAnalyticsToExcel, exportAnalyticsToPdf } from '../utils/exportReports';
 import {
   calculateBudgetStatuses,
   calculateCashFlowSummary,
@@ -195,6 +196,51 @@ export const AnalyticsPage: React.FC = () => {
     pushToast(t(lang, 'toastExportedCsv'));
   };
 
+  const buildCategoryBreakdownRows = () => {
+    const total = summary.totalExpenses > 0 ? summary.totalExpenses : 1;
+    return expenseBreakdown.map((item) => ({
+      categoryName: item.name,
+      amount: item.amount,
+      percentage: (item.amount / total) * 100,
+    }));
+  };
+
+  const handleExportExcel = () => {
+    exportAnalyticsToExcel({
+      transactions: filteredTransactions,
+      categories: state.categories,
+      wallets: state.wallets,
+      currency,
+      summary: {
+        totalIncome: summary.totalIncome,
+        totalExpense: summary.totalExpenses,
+        netCashFlow: summary.netSavings,
+      },
+      categoryBreakdown: buildCategoryBreakdownRows(),
+      filename: `moneyflow-analytics-${range}.xlsx`,
+    });
+    pushToast('Exported analytics to Excel (.xlsx)');
+  };
+
+  const handleExportPdf = () => {
+    const activeRangeLabel = rangeOptions.find((r) => r.id === range)?.label ?? range;
+    exportAnalyticsToPdf({
+      transactions: filteredTransactions,
+      categories: state.categories,
+      wallets: state.wallets,
+      currency,
+      summary: {
+        totalIncome: summary.totalIncome,
+        totalExpense: summary.totalExpenses,
+        netCashFlow: summary.netSavings,
+      },
+      categoryBreakdown: buildCategoryBreakdownRows(),
+      periodLabel: activeRangeLabel,
+      filename: `moneyflow-analytics-${range}.pdf`,
+    });
+    pushToast('Exported analytics to PDF');
+  };
+
   const rangeOptions: Array<{ id: AnalyticsRangePreset; label: string }> = [
     { id: '7d', label: t(lang, 'range7d') },
     { id: '30d', label: t(lang, 'range30d') },
@@ -217,14 +263,32 @@ export const AnalyticsPage: React.FC = () => {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={handleExportCsv}
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#E7EBE4] dark:border-[#343D35] bg-[#FFFFFF] dark:bg-[#202722] hover:bg-[#EFF2EC] dark:hover:bg-[#272F29] text-xs font-semibold whitespace-nowrap transition-colors"
-        >
-          <Download className="w-4 h-4 text-[#718A75] dark:text-[#91AA91]" />
-          <span>{t(lang, 'exportCsv')}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleExportExcel}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-[#E7EBE4] dark:border-[#343D35] bg-[#FFFFFF] dark:bg-[#202722] hover:bg-[#EFF2EC] dark:hover:bg-[#272F29] text-xs font-semibold whitespace-nowrap transition-colors"
+          >
+            <FileSpreadsheet className="w-4 h-4 text-[#6D967B] dark:text-[#86B194]" />
+            <span>Excel</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleExportPdf}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-[#E7EBE4] dark:border-[#343D35] bg-[#FFFFFF] dark:bg-[#202722] hover:bg-[#EFF2EC] dark:hover:bg-[#272F29] text-xs font-semibold whitespace-nowrap transition-colors"
+          >
+            <FileText className="w-4 h-4 text-[#C98275] dark:text-[#D69689]" />
+            <span>PDF</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-[#E7EBE4] dark:border-[#343D35] bg-[#FFFFFF] dark:bg-[#202722] hover:bg-[#EFF2EC] dark:hover:bg-[#272F29] text-xs font-semibold whitespace-nowrap transition-colors"
+          >
+            <Download className="w-4 h-4 text-[#718A75] dark:text-[#91AA91]" />
+            <span>{t(lang, 'exportCsv')}</span>
+          </button>
+        </div>
       </div>
 
       {/* Date Range Filters */}
