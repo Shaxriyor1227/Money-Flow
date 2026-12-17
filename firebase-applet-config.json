@@ -1,12 +1,12 @@
 {
-  "projectId": "active-circlet-tbpf3",
-  "appId": "1:555225166601:web:5cefd0ac7a6fc7ef2219d8",
-  "apiKey": "AIzaSyD7VK_ttpYY3NAQOlI5iZM1qsxK_l5z1YM",
-  "authDomain": "active-circlet-tbpf3.firebaseapp.com",
-  "firestoreDatabaseId": "ai-studio-moneyflow-2e0a0540-e974-4d4c-bc35-881761c7ee12",
-  "storageBucket": "active-circlet-tbpf3.firebasestorage.app",
-  "messagingSenderId": "555225166601",
-  "measurementId": "",
-  "oAuthClientId": "555225166601-oeq2j0jlt23jtl05vu6d4ksi4dcdpsjg.apps.googleusercontent.com",
+  "projectId": "money-flow-b42c7",
+  "appId": "1:617234005324:web:78dae3aa7ee106010e23e9",
+  "apiKey": "AIzaSyCeTMiBTQoe4v8aqlzv9Jxx8ov5C-fLb5c",
+  "authDomain": "money-flow-b42c7.firebaseapp.com",
+  "firestoreDatabaseId": "(default)",
+  "storageBucket": "money-flow-b42c7.firebasestorage.app",
+  "messagingSenderId": "617234005324",
+  "measurementId": "G-6YVK3PLKHN",
+  "oAuthClientId": "",
   "recaptchaSiteKey": ""
 }

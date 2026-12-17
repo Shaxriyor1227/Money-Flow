@@ -10,6 +10,7 @@ import {
   Menu,
   PiggyBank,
   Settings,
+  ShieldCheck,
   Tag,
   Target,
   Wallet as WalletIcon,
@@ -64,7 +65,7 @@ const NAV_GROUPS: NavGroup[] = [
 ];
 
 export const Sidebar: React.FC = () => {
-  const { state } = useFinanceData();
+  const { state, isAdmin } = useFinanceData();
   const { activePage } = useFinanceUi();
   const { setActivePage } = useFinanceActions();
 
@@ -266,6 +267,27 @@ export const Sidebar: React.FC = () => {
                       </li>
                     );
                   })}
+                  {group.labelKey === 'personal' && isAdmin && (
+                    <li>
+                      <button
+                        type="button"
+                        onClick={() => handleNav('admin')}
+                        title={isCompact ? 'Admin Panel' : undefined}
+                        aria-label="Admin Panel"
+                        aria-current={activePage === 'admin' ? 'page' : undefined}
+                        className={`w-full flex items-center ${
+                          isCompact ? 'justify-center px-2' : 'gap-2.5 px-2.5'
+                        } py-2 rounded-xl text-[13.5px] font-medium transition-colors whitespace-nowrap ${
+                          activePage === 'admin'
+                            ? 'bg-[#E8EEE6] dark:bg-[#273329] text-[#5D765F] dark:text-[#A9C2A9]'
+                            : 'text-[#747E75] dark:text-[#ABB4AA] hover:text-[#29322C] dark:hover:text-[#EFF2ED] hover:bg-[#EFF2EC]/70 dark:hover:bg-[#272F29]/70'
+                        }`}
+                      >
+                        <ShieldCheck className="w-4 h-4 shrink-0" />
+                        {!isCompact && <span className="truncate">Admin Panel</span>}
+                      </button>
+                    </li>
+                  )}
                 </ul>
               </div>
             ))}

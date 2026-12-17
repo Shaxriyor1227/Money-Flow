@@ -17,7 +17,8 @@ export type AppPage =
   | 'categories'
   | 'wallets'
   | 'subscriptions'
-  | 'settings';
+  | 'settings'
+  | 'admin';
 
 export interface UserProfile {
   id: number;

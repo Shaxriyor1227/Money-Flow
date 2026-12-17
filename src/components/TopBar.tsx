@@ -37,6 +37,7 @@ const PAGE_TITLE_KEYS: Record<AppPage, string> = {
   wallets: 'wallets',
   subscriptions: 'subscriptionsBills',
   settings: 'settings',
+  admin: 'Admin Panel',
 };
 
 export const TopBar: React.FC<TopBarProps> = ({ onQuickAddExpense, onQuickAddIncome }) => {

@@ -204,7 +204,7 @@ export async function getOrCreateUser(uid: string, email: string, name?: string)
           uid,
           email,
           name: trimmedName || emailPrefix,
-          avatarUrl: '/src/assets/images/shaxriyor_profile_avatar_1797477241233.jpg',
+          avatarUrl: null,
         })
         .onConflictDoUpdate({
           target: users.uid,
@@ -1304,5 +1304,86 @@ export async function deleteExchangeRate(userId: number, id: number) {
     return rows[0] ?? null;
   } catch (error) {
     rethrowKnownOrSanitize('Delete exchange rate failed', error);
+  }
+}
+
+export async function getAdminOverview() {
+  try {
+    const [
+      allUsers,
+      allWallets,
+      allTransactions,
+      allBudgets,
+      allGoals,
+      allSubscriptions,
+    ] = await Promise.all([
+      db.select().from(users).orderBy(desc(users.createdAt), desc(users.id)),
+      db.select({ userId: wallets.userId }).from(wallets),
+      db.select({ userId: transactions.userId }).from(transactions),
+      db.select({ userId: budgets.userId }).from(budgets),
+      db.select({ userId: savingsGoals.userId }).from(savingsGoals),
+      db.select({ userId: subscriptions.userId }).from(subscriptions),
+    ]);
+
+    const countByUser = (rows: Array<{ userId: number }>) => {
+      const map = new Map<number, number>();
+      for (const r of rows) {
+        map.set(r.userId, (map.get(r.userId) ?? 0) + 1);
+      }
+      return map;
+    };
+
+    const walletCounts = countByUser(allWallets);
+    const txCounts = countByUser(allTransactions);
+    const budgetCounts = countByUser(allBudgets);
+    const goalCounts = countByUser(allGoals);
+    const subCounts = countByUser(allSubscriptions);
+
+    return {
+      stats: {
+        totalUsers: allUsers.length,
+        totalWallets: allWallets.length,
+        totalTransactions: allTransactions.length,
+        totalBudgets: allBudgets.length,
+        totalGoals: allGoals.length,
+        totalSubscriptions: allSubscriptions.length,
+      },
+      users: allUsers.map((u) => ({
+        id: u.id,
+        uid: u.uid,
+        email: u.email,
+        name: u.name,
+        avatarUrl: u.avatarUrl,
+        currency: u.currency,
+        language: u.language,
+        createdAt: u.createdAt ? u.createdAt.toISOString() : null,
+        walletsCount: walletCounts.get(u.id) ?? 0,
+        transactionsCount: txCounts.get(u.id) ?? 0,
+        budgetsCount: budgetCounts.get(u.id) ?? 0,
+        goalsCount: goalCounts.get(u.id) ?? 0,
+        subscriptionsCount: subCounts.get(u.id) ?? 0,
+      })),
+    };
+  } catch (error) {
+    rethrowKnownOrSanitize('Admin overview query failed', error);
+  }
+}
+
+export async function adminDeleteUserById(
+  targetUserId: number,
+  deleteFirebaseUserFn: (uid: string) => Promise<void> = async () => {},
+) {
+  try {
+    const existing = await db
+      .select({ id: users.id, uid: users.uid, email: users.email })
+      .from(users)
+      .where(eq(users.id, targetUserId))
+      .limit(1);
+    if (!existing[0]) return null;
+
+    await deleteUserAccount(existing[0].uid, deleteFirebaseUserFn);
+    return existing[0];
+  } catch (error) {
+    rethrowKnownOrSanitize('Admin user deletion failed', error);
   }
 }

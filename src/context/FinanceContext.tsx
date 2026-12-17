@@ -80,6 +80,7 @@ export interface FinanceDataContextValue {
   isLoading: boolean;
   loadError: string | null;
   firebaseUser: FirebaseUser | null;
+  isAdmin: boolean;
   isDemoMode: boolean;
   isDemoFeatureEnabled: boolean;
   transactionsVersion: number;
@@ -235,6 +236,7 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [transactionsVersion, setTransactionsVersion] = useState(0);
+  const [serverIsAdmin, setServerIsAdmin] = useState(false);
 
   const payingSubIdsRef = useRef<Set<number>>(new Set());
   const bootstrapSeqRef = useRef(0);
@@ -342,11 +344,16 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
           exchangeRates: Array.isArray(data.exchangeRates) ? data.exchangeRates : [],
           profile: {
             ...data.profile,
-            avatarUrl: data.profile?.avatarUrl || user.photoURL || DEMO_AVATAR_URL,
+            avatarUrl:
+              data.profile?.avatarUrl &&
+              data.profile.avatarUrl !== '/src/assets/images/shaxriyor_profile_avatar_1797477241233.jpg'
+                ? data.profile.avatarUrl
+                : user.photoURL || DEMO_AVATAR_URL,
           },
           notifications: [],
         });
         setLoadError(null);
+        setServerIsAdmin(Boolean(data.isAdmin));
         setAuthModalOpen(false);
         bumpTransactionsVersion();
       } catch (error) {
@@ -382,6 +389,7 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
       if (!user) {
         bootstrapSeqRef.current += 1;
         setIsLoading(false);
+        setServerIsAdmin(false);
         setState(loadGuestFinanceState(demoFeatureEnabled));
         bumpTransactionsVersion();
         return;
@@ -1297,17 +1305,24 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
     pushToast(t(langRef.current, 'toastAccountDeleted'));
   }, [bumpTransactionsVersion, demoFeatureEnabled, pushToast]);
 
+  const isAdmin = useMemo(() => {
+    if (!firebaseUser) return false;
+    if (serverIsAdmin) return true;
+    return firebaseUser.email?.trim().toLowerCase() === 'kiyotasakiayanakoji@gmail.com';
+  }, [firebaseUser, serverIsAdmin]);
+
   const dataValue = useMemo<FinanceDataContextValue>(
     () => ({
       state,
       isLoading,
       loadError,
       firebaseUser,
+      isAdmin,
       isDemoMode,
       isDemoFeatureEnabled: demoFeatureEnabled,
       transactionsVersion,
     }),
-    [state, isLoading, loadError, firebaseUser, isDemoMode, demoFeatureEnabled, transactionsVersion],
+    [state, isLoading, loadError, firebaseUser, isAdmin, isDemoMode, demoFeatureEnabled, transactionsVersion],
   );
 
   const uiValue = useMemo<FinanceUiContextValue>(

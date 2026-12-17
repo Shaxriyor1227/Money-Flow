@@ -46,6 +46,9 @@ const SubscriptionsPage = lazy(() =>
 const SettingsPage = lazy(() =>
   import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })),
 );
+const AdminPage = lazy(() =>
+  import('./pages/AdminPage').then((m) => ({ default: m.AdminPage })),
+);
 
 const AuthModal = lazy(() =>
   import('./components/AuthModal').then((m) => ({ default: m.AuthModal })),
@@ -287,6 +290,7 @@ const AppShell: React.FC = () => {
               )}
 
               {activePage === 'settings' && <SettingsPage />}
+              {activePage === 'admin' && <AdminPage />}
             </Suspense>
           )}
         </main>

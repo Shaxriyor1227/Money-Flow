@@ -98,6 +98,7 @@ export const exchangeRateSchema = z.object({
 
 export const profileSchema = z.object({
   name: z.string().trim().min(1).max(80).optional(),
+  avatarUrl: z.string().max(150_000).nullable().optional(),
   currency: z.enum(['UZS', 'USD', 'EUR']).optional(),
   language: z.enum(['en', 'uz', 'ru']).optional(),
   dateFormat: z.enum(['DD.MM.YYYY', 'YYYY-MM-DD', 'MM/DD/YYYY']).optional(),
@@ -185,13 +186,23 @@ export function createApiApp(deps: ApiAppDependencies = {}) {
     res.json({ status: 'ok' });
   });
 
+  const isAdminEmail = (email?: string | null) => {
+    const adminEmail = (process.env['ADMIN_EMAIL'] || 'kiyotasakiayanakoji@gmail.com')
+      .trim()
+      .toLowerCase();
+    return Boolean(email && email.trim().toLowerCase() === adminEmail);
+  };
+
   app.get('/api/bootstrap', auth, async (req: AuthRequest, res) => {
     try {
       const headerName = req.headers['x-profile-name'];
       const preferredName = typeof headerName === 'string' ? headerName.slice(0, 80) : undefined;
       const user = await resolveUser(req, preferredName);
       const workspace = await repo.getUserWorkspace(user.id);
-      res.json(workspace);
+      res.json({
+        ...workspace,
+        isAdmin: isAdminEmail(req.user?.email ?? user.email),
+      });
     } catch (error) {
       handleRouteError(res, error, 'Unable to load workspace');
     }
@@ -203,7 +214,10 @@ export function createApiApp(deps: ApiAppDependencies = {}) {
         typeof req.body?.name === 'string' ? req.body.name.trim().slice(0, 80) : undefined;
       const user = await resolveUser(req, preferredName);
       const workspace = await repo.getUserWorkspace(user.id);
-      res.json(workspace);
+      res.json({
+        ...workspace,
+        isAdmin: isAdminEmail(req.user?.email ?? user.email),
+      });
     } catch (error) {
       handleRouteError(res, error, 'Unable to load workspace');
     }
@@ -637,6 +651,37 @@ export function createApiApp(deps: ApiAppDependencies = {}) {
     }
   });
 
+  app.get('/api/exchange-rates/live', async (_req, res) => {
+    try {
+      const response = await fetch('https://cbu.uz/uz/arkhiv-kursov-valyut/json/');
+      if (!response.ok) {
+        res.status(502).json({ error: 'Unable to fetch live CBU exchange rates' });
+        return;
+      }
+      const rows = (await response.json()) as Array<{
+        Ccy?: string;
+        Rate?: string;
+        Date?: string;
+      }>;
+      const usdRow = rows.find((r) => r.Ccy === 'USD');
+      const eurRow = rows.find((r) => r.Ccy === 'EUR');
+      const rates: Array<{ fromCurrency: 'USD' | 'EUR'; toCurrency: 'UZS'; rate: number }> = [];
+
+      if (usdRow?.Rate && Number.isFinite(Number(usdRow.Rate))) {
+        rates.push({ fromCurrency: 'USD', toCurrency: 'UZS', rate: Number(usdRow.Rate) });
+      }
+      if (eurRow?.Rate && Number.isFinite(Number(eurRow.Rate))) {
+        rates.push({ fromCurrency: 'EUR', toCurrency: 'UZS', rate: Number(eurRow.Rate) });
+      }
+
+      const today = new Date().toISOString().slice(0, 10);
+      res.json({ source: 'CBU', date: today, rates });
+    } catch (error) {
+      console.error('Live CBU rate fetch error:', error);
+      res.status(502).json({ error: 'Unable to reach CBU exchange rate service' });
+    }
+  });
+
   app.post('/api/exchange-rates', auth, async (req: AuthRequest, res) => {
     try {
       const parsed = exchangeRateSchema.safeParse(req.body);
@@ -666,6 +711,52 @@ export function createApiApp(deps: ApiAppDependencies = {}) {
       res.json({ deleted: true });
     } catch (error) {
       handleRouteError(res, error, 'Unable to delete exchange rate');
+    }
+  });
+
+  app.get('/api/admin/overview', auth, async (req: AuthRequest, res) => {
+    try {
+      const user = await resolveUser(req);
+      if (!isAdminEmail(req.user?.email ?? user.email)) {
+        res.status(403).json({ error: 'Forbidden: Admin access required' });
+        return;
+      }
+      const overview = await repo.getAdminOverview();
+      res.json(overview);
+    } catch (error) {
+      handleRouteError(res, error, 'Unable to load admin overview');
+    }
+  });
+
+  app.delete('/api/admin/users/:id', auth, async (req: AuthRequest, res) => {
+    try {
+      const currentUser = await resolveUser(req);
+      if (!isAdminEmail(req.user?.email ?? currentUser.email)) {
+        res.status(403).json({ error: 'Forbidden: Admin access required' });
+        return;
+      }
+      const targetId = requireValidIdParam(req, res);
+      if (targetId === null) return;
+      if (targetId === currentUser.id) {
+        res.status(400).json({ error: 'Cannot delete your own admin account from here' });
+        return;
+      }
+
+      const deleted = await repo.adminDeleteUserById(targetId, async (uid) => {
+        try {
+          await deleteFirebaseUser(uid);
+        } catch (err) {
+          console.warn('Could not delete Firebase auth user during admin delete:', err);
+        }
+      });
+      if (!deleted) {
+        res.status(404).json({ error: 'User not found' });
+        return;
+      }
+
+      res.json({ deleted: true, id: deleted.id });
+    } catch (error) {
+      handleRouteError(res, error, 'Unable to delete user');
     }
   });
 
