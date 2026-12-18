@@ -93,6 +93,15 @@
   }
 }
 
+/* Hide scrollbar visually while keeping scrollability */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Keep browser autofill consistent with light and dark theme inputs */
 input:-webkit-autofill,
 input:-webkit-autofill:hover,

@@ -109,7 +109,12 @@ export const AdminPage: React.FC = () => {
                 0,
                 prev.totalTransactions - deleteTarget.transactionsCount,
               ),
+              totalBudgets: Math.max(0, prev.totalBudgets - deleteTarget.budgetsCount),
               totalGoals: Math.max(0, prev.totalGoals - deleteTarget.goalsCount),
+              totalSubscriptions: Math.max(
+                0,
+                prev.totalSubscriptions - deleteTarget.subscriptionsCount,
+              ),
             }
           : prev,
       );

@@ -99,10 +99,10 @@ export const Sidebar: React.FC = () => {
   const renderSidebarBody = (isMobile = false) => {
     const isCompact = collapsed && !isMobile;
     return (
-      <div className="flex flex-col h-full justify-between px-3 py-5">
+      <div className="flex flex-col h-full justify-between px-3 py-4">
         <div>
           {/* Brand lockup */}
-          <div className={`flex items-center ${isCompact ? 'justify-center' : 'justify-between px-2'} mb-5`}>
+          <div className={`flex items-center ${isCompact ? 'justify-center' : 'justify-between px-2'} mb-4`}>
             <button
               type="button"
               onClick={() => handleNav('dashboard')}
@@ -182,7 +182,7 @@ export const Sidebar: React.FC = () => {
 
           {/* Compact Profile Card */}
           <div
-            className={`mb-5 rounded-2xl bg-[#EFF2EC]/80 dark:bg-[#272F29]/80 border border-[#E7EBE4] dark:border-[#343D35] ${
+            className={`mb-4 rounded-2xl bg-[#EFF2EC]/80 dark:bg-[#272F29]/80 border border-[#E7EBE4] dark:border-[#343D35] ${
               isCompact ? 'p-2 flex justify-center' : 'p-3'
             }`}
           >
@@ -232,7 +232,7 @@ export const Sidebar: React.FC = () => {
           </div>
 
           {/* Navigation Groups */}
-          <nav aria-label="Main navigation" className="space-y-4">
+          <nav aria-label="Main navigation" className="space-y-3">
             {NAV_GROUPS.map((group) => (
               <div key={group.labelKey}>
                 {!isCompact && (
@@ -296,7 +296,7 @@ export const Sidebar: React.FC = () => {
 
         {/* Footer note */}
         {!isCompact && (
-          <div className="px-2.5 pt-4 border-t border-[#E7EBE4] dark:border-[#343D35] text-[11px] text-[#747E75] dark:text-[#ABB4AA]">
+          <div className="px-2.5 pt-3 mt-3 border-t border-[#E7EBE4] dark:border-[#343D35] text-[11px] text-[#747E75] dark:text-[#ABB4AA]">
             <span>{state.profile.currency}</span>
             <span aria-hidden="true"> · </span>
             <span>{state.profile.timezone}</span>
@@ -310,7 +310,7 @@ export const Sidebar: React.FC = () => {
     <>
       {/* Desktop Sidebar */}
       <aside
-        className={`hidden lg:flex flex-col shrink-0 sticky top-0 h-screen overflow-y-auto overflow-x-hidden border-r border-[#E7EBE4] dark:border-[#343D35] bg-[#FFFFFF] dark:bg-[#202722] transition-[width] duration-200 ${
+        className={`hidden lg:flex flex-col shrink-0 sticky top-0 h-screen overflow-y-auto overflow-x-hidden no-scrollbar border-r border-[#E7EBE4] dark:border-[#343D35] bg-[#FFFFFF] dark:bg-[#202722] transition-[width] duration-200 ${
           collapsed ? 'w-[76px]' : 'w-[232px]'
         }`}
       >
@@ -324,7 +324,7 @@ export const Sidebar: React.FC = () => {
             className="fixed inset-0 bg-black/35"
             onClick={() => setMobileDrawerOpen(false)}
           />
-          <aside className="relative z-10 w-[264px] max-w-[82vw] h-full bg-[#FFFFFF] dark:bg-[#202722] border-r border-[#E7EBE4] dark:border-[#343D35] overflow-y-auto">
+          <aside className="relative z-10 w-[264px] max-w-[82vw] h-full bg-[#FFFFFF] dark:bg-[#202722] border-r border-[#E7EBE4] dark:border-[#343D35] overflow-y-auto no-scrollbar">
             {renderSidebarBody(true)}
           </aside>
         </div>

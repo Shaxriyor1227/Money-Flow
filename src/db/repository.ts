@@ -555,6 +555,7 @@ export async function updateUserProfile(
   userId: number,
   data: Partial<{
     name: string;
+    avatarUrl: string | null;
     currency: string;
     language: string;
     dateFormat: string;
@@ -619,6 +620,57 @@ export async function deleteUserAccount(
   }
 }
 
+async function resolveTransactionRateSnapshot(
+  executor: DbExecutor,
+  userId: number,
+  amount: number,
+  txCurrency: CurrencyCode,
+  date: string,
+) {
+  const userRows = await executor.select().from(users).where(eq(users.id, userId)).limit(1);
+  const baseCurrency = (userRows[0]?.currency ?? 'UZS') as CurrencyCode;
+
+  if (txCurrency === baseCurrency) {
+    return {
+      appliedRate: null as number | null,
+      baseCurrency: null as CurrencyCode | null,
+      rateEffectiveDate: null as string | null,
+    };
+  }
+
+  const rates = await executor
+    .select()
+    .from(exchangeRates)
+    .where(eq(exchangeRates.userId, userId));
+  const conv = convertCurrencyAmount(
+    amount,
+    txCurrency,
+    baseCurrency,
+    date,
+    rates as Array<{
+      id: number;
+      fromCurrency: CurrencyCode;
+      toCurrency: CurrencyCode;
+      rate: number;
+      effectiveDate: string;
+    }>,
+  );
+
+  if (!conv) {
+    return {
+      appliedRate: null as number | null,
+      baseCurrency: null as CurrencyCode | null,
+      rateEffectiveDate: null as string | null,
+    };
+  }
+
+  return {
+    appliedRate: conv.rate,
+    baseCurrency,
+    rateEffectiveDate: conv.effectiveDate,
+  };
+}
+
 export async function createTransaction(
   userId: number,
   payload: {
@@ -637,32 +689,13 @@ export async function createTransaction(
   try {
     return await db.transaction(async (tx) => {
       const normalized = await validateAndNormalizeTransactionData(tx, userId, payload);
-
-      const userRows = await tx.select().from(users).where(eq(users.id, userId)).limit(1);
-      const baseCurrency = (userRows[0]?.currency ?? 'UZS') as CurrencyCode;
-
-      let appliedRate: number | null = null;
-      let rateEffectiveDate: string | null = null;
-      let snapshotBase: CurrencyCode | null = null;
-
-      if (normalized.currency !== baseCurrency) {
-        const rates = await tx
-          .select()
-          .from(exchangeRates)
-          .where(eq(exchangeRates.userId, userId));
-        const conv = convertCurrencyAmount(
-          normalized.amount,
-          normalized.currency,
-          baseCurrency,
-          normalized.date,
-          rates as Array<{ id: number; fromCurrency: CurrencyCode; toCurrency: CurrencyCode; rate: number; effectiveDate: string }>,
-        );
-        if (conv) {
-          appliedRate = conv.rate;
-          rateEffectiveDate = conv.effectiveDate;
-          snapshotBase = baseCurrency;
-        }
-      }
+      const snapshot = await resolveTransactionRateSnapshot(
+        tx,
+        userId,
+        normalized.amount,
+        normalized.currency,
+        normalized.date,
+      );
 
       const rows = await tx
         .insert(transactions)
@@ -670,9 +703,9 @@ export async function createTransaction(
           ...normalized,
           userId,
           idempotencyKey: payload.idempotencyKey ?? null,
-          appliedRate,
-          baseCurrency: snapshotBase,
-          rateEffectiveDate,
+          appliedRate: snapshot.appliedRate,
+          baseCurrency: snapshot.baseCurrency,
+          rateEffectiveDate: snapshot.rateEffectiveDate,
         })
         .returning();
       invalidateUserWorkspaceCache(userId);
@@ -724,10 +757,22 @@ export async function updateTransaction(
       };
 
       const normalized = await validateAndNormalizeTransactionData(tx, userId, merged);
+      const snapshot = await resolveTransactionRateSnapshot(
+        tx,
+        userId,
+        normalized.amount,
+        normalized.currency,
+        normalized.date,
+      );
 
       const rows = await tx
         .update(transactions)
-        .set(normalized)
+        .set({
+          ...normalized,
+          appliedRate: snapshot.appliedRate,
+          baseCurrency: snapshot.baseCurrency,
+          rateEffectiveDate: snapshot.rateEffectiveDate,
+        })
         .where(and(eq(transactions.id, id), eq(transactions.userId, userId)))
         .returning();
       if (rows[0]) invalidateUserWorkspaceCache(userId);
@@ -982,13 +1027,27 @@ export async function updateSavingsGoal(
   }>,
 ) {
   try {
-    const rows = await db
-      .update(savingsGoals)
-      .set(payload)
-      .where(and(eq(savingsGoals.id, id), eq(savingsGoals.userId, userId)))
-      .returning();
-    if (rows[0]) invalidateUserWorkspaceCache(userId);
-    return rows[0] ?? null;
+    return await db.transaction(async (tx) => {
+      const existing = await tx
+        .select()
+        .from(savingsGoals)
+        .where(and(eq(savingsGoals.id, id), eq(savingsGoals.userId, userId)))
+        .limit(1);
+      if (existing.length === 0) return null;
+
+      const nextCurrent = payload.currentAmount ?? existing[0].currentAmount;
+      const nextTarget = payload.targetAmount ?? existing[0].targetAmount;
+      const nextCompleted =
+        payload.isCompleted !== undefined ? payload.isCompleted : nextCurrent >= nextTarget;
+
+      const rows = await tx
+        .update(savingsGoals)
+        .set({ ...payload, isCompleted: nextCompleted })
+        .where(and(eq(savingsGoals.id, id), eq(savingsGoals.userId, userId)))
+        .returning();
+      if (rows[0]) invalidateUserWorkspaceCache(userId);
+      return rows[0] ?? null;
+    });
   } catch (error) {
     rethrowKnownOrSanitize('Update savings goal failed', error);
   }

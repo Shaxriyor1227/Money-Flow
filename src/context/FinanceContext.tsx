@@ -750,9 +750,9 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
       setState((prev) => ({
         ...prev,
         wallets: prev.wallets.filter((w) => w.id !== id),
-        transactions: prev.transactions.filter(
-          (tx) => tx.walletId !== id && tx.toWalletId !== id,
-        ),
+        transactions: prev.transactions
+          .filter((tx) => tx.walletId !== id)
+          .map((tx) => (tx.toWalletId === id ? { ...tx, toWalletId: null } : tx)),
         subscriptions: prev.subscriptions.filter((s) => s.walletId !== id),
         savingsContributions: prev.savingsContributions.map((c) =>
           c.walletId === id ? { ...c, walletId: null } : c,
