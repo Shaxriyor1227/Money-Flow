@@ -6,9 +6,9 @@ import {
   CalendarClock,
   ChevronLeft,
   ChevronRight,
+  Coins,
   LayoutDashboard,
   Menu,
-  PiggyBank,
   Settings,
   ShieldCheck,
   Tag,
@@ -47,7 +47,7 @@ const NAV_GROUPS: NavGroup[] = [
     labelKey: 'plan',
     items: [
       { id: 'budgets', labelKey: 'budgets', icon: Target },
-      { id: 'savings', labelKey: 'savingsGoals', icon: PiggyBank },
+      { id: 'savings', labelKey: 'savingsGoals', icon: Coins },
       { id: 'categories', labelKey: 'categories', icon: Tag },
     ],
   },
@@ -339,7 +339,7 @@ export const Sidebar: React.FC = () => {
           { id: 'dashboard' as AppPage, labelKey: 'homeTab', icon: LayoutDashboard },
           { id: 'transactions' as AppPage, labelKey: 'activityTab', icon: ArrowLeftRight },
           { id: 'budgets' as AppPage, labelKey: 'budgets', icon: Target },
-          { id: 'savings' as AppPage, labelKey: 'jarsTab', icon: PiggyBank },
+          { id: 'savings' as AppPage, labelKey: 'jarsTab', icon: Coins },
         ].map((tab) => {
           const Icon = tab.icon;
           const active = activePage === tab.id;

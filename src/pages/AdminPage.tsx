@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeftRight,
-  PiggyBank,
+  Coins,
   RefreshCw,
   Search,
   ShieldCheck,
@@ -206,7 +206,7 @@ export const AdminPage: React.FC = () => {
         <div className="mf-card p-5">
           <div className="flex items-center justify-between text-xs text-[#747E75] dark:text-[#ABB4AA]">
             <span>Goals & Subscriptions</span>
-            <PiggyBank className="w-4 h-4 text-[#BEA16D] dark:text-[#D0B37C]" />
+            <Coins className="w-4 h-4 text-[#BEA16D] dark:text-[#D0B37C]" />
           </div>
           <div className="text-2xl font-semibold tabular-nums mt-2 text-[#29322C] dark:text-[#EFF2ED]">
             {stats ? `${stats.totalGoals} / ${stats.totalSubscriptions}` : '—'}

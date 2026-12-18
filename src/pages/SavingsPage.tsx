@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { CheckCircle2, Pencil, PiggyBank, Plus, Trash2 } from 'lucide-react';
+import { CheckCircle2, Coins, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useFinanceActions, useFinanceData } from '../context/FinanceContext';
 import { EmptyStateCard } from '../components/EmptyStateCard';
 import { SavingsJarIllustration } from '../components/SavingsJarIllustration';
@@ -111,7 +111,7 @@ export const SavingsPage: React.FC<SavingsPageProps> = ({
       {/* Goal cards or Calm Empty State */}
       {state.savingsGoals.length === 0 ? (
         <EmptyStateCard
-          icon={<PiggyBank className="w-5 h-5" />}
+          icon={<Coins className="w-5 h-5" />}
           title={t(lang, 'emptySavingsTitle')}
           description={t(lang, 'emptySavingsSubtitle')}
           primaryAction={{
